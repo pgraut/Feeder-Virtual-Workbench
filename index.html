@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Distribution Feeder — 3D Virtual Prototype Workbench &amp; Web SCADA</title>
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- FULL-SCREEN LANDING HERO SECTION (100vh, Zero Cut-Off Title) -->
+  <section id="heroSection" class="hero-section">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+    <div class="hero-card glass-surface">
+      <div class="hero-badge">
+        Group No. 9 • Final Year B.Tech Electrical Engineering (2026–27)
+      </div>
+
+      <h1 class="hero-title">
+        IoT-Enabled Smart Distribution Feeder Fault Detection, Isolation, and Real-Time Web SCADA Monitoring System
+      </h1>
+
+      <p class="hero-institution">
+        Government College of Engineering, Yavatmal
+      </p>
+      <p class="hero-department">
+        Department of Electrical Engineering
+      </p>
+      <p class="hero-guide">
+        Guided by: Dr. U. V. Dongare
+      </p>
+
+      <div class="hero-highlights">
+        <span class="hero-chip">360° 3D Prototype Workbench</span>
+        <span class="hero-chip">2 km / 4 km / 6 km Impedance Line</span>
+        <span class="hero-chip">Interactive Pin-to-Pin Wiring</span>
+        <span class="hero-chip">Local Web SCADA &amp; ESP32 Firmware</span>
+      </div>
+
+      <div class="hero-actions">
+        <button id="btnOpenWorkbench" class="hero-cta-btn" type="button">
+          <span>Open 3D Virtual Workbench</span>
+          <span class="cta-arrow" aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-team-strip">
+      <span>Omkar Mahadeo Pajai (009)</span>
+      <span>•</span>
+      <span>Parth Gajendra Raut (026)</span>
+      <span>•</span>
+      <span>Kartik Devendra Ishwarkar (028)</span>
+      <span>•</span>
+      <span>Suraj Sangitrao Metkar (038)</span>
+      <span>•</span>
+      <span>Rohit Manikrao Adhav (046)</span>
+    </div>
+  </section>
+
+  <!-- MAIN WORKBENCH & CODE APPLICATION SECTION -->
+  <div id="workbenchSection" class="app-shell">
+    <!-- COMPACT STICKY HEADER -->
+    <header id="workbenchHeader" class="top-header glass-surface">
+      <div class="header-brand">
+        <span class="group-pill">Group No. 9</span>
+        <span class="compact-title">Smart Feeder Workbench</span>
+      </div>
+
+      <div class="header-controls">
+        <!-- View Switcher -->
+        <div class="segmented-control" role="tablist" aria-label="Workspace View">
+          <button id="btnViewWorkbench" class="seg-btn active" role="tab" aria-selected="true" data-view="workbench">
+            <span class="seg-num">01</span> 3D Virtual Workbench
+          </button>
+          <button id="btnViewCode" class="seg-btn" role="tab" aria-selected="false" data-view="code">
+            <span class="seg-num">02</span> ESP32 Reference Code
+          </button>
+        </div>
+
+        <!-- Assembly Mode Switch -->
+        <div id="assemblyControlGroup" class="segmented-control" role="group" aria-label="Assembly Mode">
+          <button id="btnModeAuto" class="seg-btn active" data-mode="auto">Auto-Assemble</button>
+          <button id="btnModeManual" class="seg-btn" data-mode="manual">Manual Wiring</button>
+        </div>
+
+        <!-- Start Simulation / SCADA Drawer Toggle -->
+        <button id="btnStartSimulation" class="sim-launch-btn" type="button" title="Open or Close the Real-Time Web SCADA Telemetry Panel">
+          <span class="sim-pulse-dot" aria-hidden="true"></span>
+          <span id="simLaunchLabel">Start Simulation</span>
+        </button>
+
+        <!-- Quick Jump to Live Waveforms & Log -->
+        <button id="btnJumpAnalytics" class="action-pill-btn" type="button" title="Scroll down to Live 50 Hz Waveforms &amp; Fault Log">
+          <span>Live Waveforms &amp; Log ↓</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btnThemeToggle" class="icon-pill-btn" type="button" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+          <span class="theme-dot" id="themeDot"></span>
+          <span id="themeLabel">Dark</span>
+        </button>
+
+        <!-- Camera Reset -->
+        <button id="btnCameraReset" class="action-pill-btn" type="button" title="Reset 3D Camera View">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Camera Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-workspace">
+      <!-- VIEW 1: 3D VIRTUAL WORKBENCH + COLLAPSIBLE SCADA DRAWER -->
+      <section id="viewWorkbench" class="workbench-view active scada-collapsed">
+        <div class="viewport-stage">
+          <canvas id="workbenchCanvas"></canvas>
+
+          <!-- Floating Top Workbench Toolbar -->
+          <div class="viewport-hud-top">
+            <div class="hud-chip-group glass-surface">
+              <button class="hud-chip active" data-cam="overview" title="Full Workbench Overview">Overview</button>
+              <button class="hud-chip" data-cam="control" title="Focus on ESP32, Relays &amp; LCD">ESP32 &amp; Relays</button>
+              <button class="hud-chip" data-cam="sensing" title="Focus on Transformers, ACS712 &amp; ZMPT101B">Sensing</button>
+              <button class="hud-chip" data-cam="towers" title="Focus on 2km, 4km, 6km Towers">Towers</button>
+              <button class="hud-chip" data-cam="faults" title="Focus on Front Fault Injection Boards">Fault Board</button>
+              <button id="btnShowSwitchWiring" class="hud-chip active" type="button" title="Toggle 3D Jumper Wires on Front Fault Switch Panels">
+                ⚡ Show Switch Wiring
+              </button>
+            </div>
+
+            <div class="hud-chip-group glass-surface">
+              <button id="btnLegendToggle" class="hud-chip" type="button">Wire Legend</button>
+              <button id="btnBuzzerMute" class="hud-chip" type="button" title="Mute or Unmute Piezo Buzzer Audio">
+                <span id="buzzerAudioIcon">🔊</span> <span id="buzzerAudioLabel">Buzzer: ON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Wire Color Legend Popover -->
+          <div id="wireLegendCard" class="wire-legend-card glass-surface hidden">
+            <div class="legend-header">
+              <span>Jumper Wire Color Code</span>
+              <button id="btnCloseLegend" class="close-mini" type="button" aria-label="Close Legend">×</button>
+            </div>
+            <div class="legend-grid">
+              <div class="legend-item"><span class="swatch" style="background:#dc2626"></span>Phase R (L1)</div>
+              <div class="legend-item"><span class="swatch" style="background:#eab308"></span>Phase Y (L2)</div>
+              <div class="legend-item"><span class="swatch" style="background:#2563eb"></span>Phase B (L3)</div>
+              <div class="legend-item"><span class="swatch" style="background:#06b6d4"></span>Neutral (N)</div>
+              <div class="legend-item"><span class="swatch" style="background:#10b981"></span>Voltage / I2C Signal</div>
+              <div class="legend-item"><span class="swatch" style="background:#f97316"></span>ACS712 Current Signal</div>
+              <div class="legend-item"><span class="swatch" style="background:#8b5cf6"></span>Relay Control (IN1–3)</div>
+              <div class="legend-item"><span class="swatch" style="background:#ec4899"></span>Buzzer &amp; Status LEDs</div>
+              <div class="legend-item"><span class="swatch" style="background:#f43f5e"></span>5V DC Supply Rail</div>
+              <div class="legend-item"><span class="swatch" style="background:#1e293b;border:1px solid #64748b"></span>Common GND</div>
+            </div>
+          </div>
+
+          <!-- Compact Bottom-Left Manual Wiring Guided Drawer (never blocks transformers) -->
+          <aside id="manualWiringDrawer" class="manual-drawer glass-surface hidden">
+            <div class="manual-drawer-header">
+              <div>
+                <div class="manual-eyebrow">TRANSFORMER-FIRST GUIDED WIRING</div>
+                <h2 class="manual-title">Step-by-Step Pin Assembly</h2>
+              </div>
+              <span id="wiringProgressBadge" class="progress-badge">0 / 35</span>
+            </div>
+
+            <div class="progress-track">
+              <div id="wiringProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div id="manualFeedbackBanner" class="manual-feedback info">
+              Click <strong>Pin A</strong> then <strong>Pin B</strong> on the 3D hardware to place each jumper wire.
+            </div>
+
+            <div id="manualActiveStepBox" class="active-step-card">
+              <div class="active-step-meta">
+                <span id="activeStepLabel">NEXT JOINT</span>
+                <button id="btnHighlightStep" class="mini-link-btn" type="button">Locate Pins</button>
+              </div>
+              <div id="activeStepTitle" class="active-step-title">Select starting pin...</div>
+              <div class="active-step-actions">
+                <button id="btnAutoWireNext" class="mini-action-btn" type="button">Connect This Step</button>
+                <button id="btnResetWiring" class="mini-ghost-btn" type="button">Clear Wires</button>
+              </div>
+            </div>
+
+            <div id="manualChecklist" class="manual-checklist"></div>
+          </aside>
+
+          <!-- Orbit / Click Hint Bottom-Right of Viewport -->
+          <div class="viewport-hint glass-surface">
+            <span>Left-drag: 360° Orbit</span>
+            <span>•</span>
+            <span>Right-drag: Pan</span>
+            <span>•</span>
+            <span>Scroll: Zoom</span>
+            <span>•</span>
+            <span>Hover pins for pinout • Click front 3D fault buttons</span>
+          </div>
+
+          <!-- Floating Pin Tooltip -->
+          <div id="pinTooltip" class="pin-tooltip hidden">
+            <div class="tooltip-pin-name" id="tooltipPinName"></div>
+            <div class="tooltip-pin-target" id="tooltipPinTarget"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT-SIDE REAL-TIME WEB SCADA MONITORING TASKBAR (Slides open on Start Simulation) -->
+        <aside id="scadaPanel" class="scada-panel glass-surface" aria-hidden="true">
+          <div class="scada-header">
+            <div class="scada-title-group">
+              <span class="scada-eyebrow">WEB SCADA TELEMETRY</span>
+              <h2 class="scada-heading">Feeder Live Monitor</h2>
+            </div>
+            <div class="scada-status-cluster">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="systemStatusBadge" class="status-badge healthy">HEALTHY</span>
+                <button id="btnCloseScada" class="close-mini" type="button" title="Collapse SCADA Drawer">×</button>
+              </div>
+              <span id="systemFreqPill" class="freq-pill">50.00 Hz</span>
+            </div>
+          </div>
+
+          <!-- Unwired Warning Banner -->
+          <div id="wiringIncompleteBanner" class="wiring-warning hidden">
+            <span>⚡ Manual Wiring active (<span id="wiringBannerCount">0/35</span> connected). Complete wiring or switch to <strong>Auto-Assemble</strong> for full live trip simulation.</span>
+          </div>
+
+          <!-- Fault Diagnosis & Lineman Dispatch Box -->
+          <div id="faultSummaryCard" class="fault-summary-card healthy">
+            <div class="fault-summary-row">
+              <div>
+                <div class="summary-label">DETECTED CONDITION</div>
+                <div id="detectedFaultName" class="summary-value">Normal Balanced Load</div>
+              </div>
+              <div class="distance-box">
+                <div class="summary-label">PREDICTED DISTANCE</div>
+                <div id="predictedDistanceVal" class="distance-value">— km</div>
+              </div>
+            </div>
+            <div id="linemanDispatchNote" class="dispatch-note">
+              All 3 phases energized • Relays CH1–CH3 CLOSED • Healthy LED ON
+            </div>
+          </div>
+
+          <!-- Per-Phase Live Telemetry Cards -->
+          <div class="phase-cards">
+            <div class="phase-card phase-r" id="cardPhaseR">
+              <div class="phase-card-top">
+                <div class="phase-identity">
+                  <span class="phase-dot r"></span>
+                  <span class="phase-name">Phase R (L1)</span>
+                </div>
+                <span id="relayStateR" class="relay-pill closed">CLOSED</span>
+              </div>
+              <div class="phase-metrics">
+                <div class="metric">
+                  <span class="metric-label">RMS Voltage</span>
+                  <span id="voltR" class="metric-val">12.00 V</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">RMS Current</span>
+                  <span id="currR" class="metric-val">0.85 A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase-card phase-y" id="cardPhaseY">
+              <div class="phase-card-top">
+                <div class="phase-identity">
+                  <span class="phase-dot y"></span>
+                  <span class="phase-name">Phase Y (L2)</span>
+                </div>
+                <span id="relayStateY" class="relay-pill closed">CLOSED</span>
+              </div>
+              <div class="phase-metrics">
+                <div class="metric">
+                  <span class="metric-label">RMS Voltage</span>
+                  <span id="voltY" class="metric-val">12.00 V</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">RMS Current</span>
+                  <span id="currY" class="metric-val">0.85 A</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase-card phase-b" id="cardPhaseB">
+              <div class="phase-card-top">
+                <div class="phase-identity">
+                  <span class="phase-dot b"></span>
+                  <span class="phase-name">Phase B (L3)</span>
+                </div>
+                <span id="relayStateB" class="relay-pill closed">CLOSED</span>
+              </div>
+              <div class="phase-metrics">
+                <div class="metric">
+                  <span class="metric-label">RMS Voltage</span>
+                  <span id="voltB" class="metric-val">12.00 V</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">RMS Current</span>
+                  <span id="currB" class="metric-val">0.85 A</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Distance Node Selector -->
+          <div class="scada-section">
+            <div class="section-label-row">
+              <span class="section-label">FAULT LOCATION NODE</span>
+              <span class="section-sub">2.2 Ω / 2 km span • 10 Ω limiter</span>
+            </div>
+            <div class="distance-selector" role="group" aria-label="Fault Distance Node">
+              <button class="dist-btn active" data-dist="2">2 km Tower</button>
+              <button class="dist-btn" data-dist="4">4 km Tower</button>
+              <button class="dist-btn" data-dist="6">6 km Tower</button>
+            </div>
+          </div>
+
+          <!-- Fault Injection & Isolator Controls -->
+          <div class="scada-section">
+            <div class="section-label-row">
+              <span class="section-label">FAULT INJECTION &amp; ISOLATOR CONTROL</span>
+            </div>
+            <div class="fault-btn-grid">
+              <button class="fault-btn healthy-btn active" data-fault="HEALTHY">Healthy (Normal)</button>
+              <button class="fault-btn" data-fault="LG">L-G Fault (R-N)</button>
+              <button class="fault-btn" data-fault="LL">L-L Fault (R-Y)</button>
+              <button class="fault-btn" data-fault="LLG">L-L-G Fault (R-Y-N)</button>
+              <button class="fault-btn" data-fault="LLL">3-Phase Fault (R-Y-B)</button>
+              <button class="fault-btn" data-fault="OPEN">Open-Conductor (Phase R)</button>
+              <button class="fault-btn" data-fault="OV">Over-Voltage (+15%)</button>
+              <button class="fault-btn" data-fault="UV">Under-Voltage (-15%)</button>
+            </div>
+
+            <div class="isolator-action-row">
+              <button id="btnLineIsolator" class="isolator-toggle-btn" type="button" title="Manually Open or Close Feeder Line Isolator">
+                <span class="iso-dot closed" id="isoStatusDot"></span>
+                <span id="isoBtnLabel">Line Isolator: CLOSED</span>
+              </button>
+              <button id="btnBreakerReset" class="reset-breaker-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                  <line x1="12" y1="2" x2="12" y2="12" />
+                </svg>
+                <span>Isolator / Breaker Reset</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- VIEW 2: 02 ESP32 REFERENCE CODE -->
+      <section id="viewCode" class="code-view">
+        <div class="code-layout">
+          <div class="code-notes-column">
+            <div class="note-card glass-surface">
+              <span class="scada-eyebrow">FIRMWARE ARCHITECTURE</span>
+              <h2 class="note-heading">DOIT ESP32 DevKit V1 — Hardware Firmware Reference</h2>
+              <p class="note-text">
+                This C++ Arduino firmware implements real-time 50 Hz AC RMS sampling, 6-class distribution fault detection, Ohm's law impedance-based distance estimation, instant relay isolation, local audiovisual indication, and JSON Web SCADA telemetry on the physical prototype board.
+              </p>
+
+              <div class="pinmap-mini-table">
+                <div class="pinmap-row head"><span>Subsystem</span><span>Module Pin</span><span>ESP32 GPIO</span></div>
+                <div class="pinmap-row"><span>Voltage R / Y / B</span><span>ZMPT101B OUT</span><span>GPIO 36 / 39 / 34</span></div>
+                <div class="pinmap-row"><span>Current R / Y / B</span><span>ACS712 OUT</span><span>GPIO 35 / 32 / 33</span></div>
+                <div class="pinmap-row"><span>Relay CH1 / CH2 / CH3</span><span>IN1 / IN2 / IN3</span><span>GPIO 25 / 26 / 27</span></div>
+                <div class="pinmap-row"><span>16×2 I2C LCD</span><span>SDA / SCL</span><span>GPIO 21 / 22</span></div>
+                <div class="pinmap-row"><span>5V Piezo Buzzer</span><span>Buzzer (+)</span><span>GPIO 14</span></div>
+                <div class="pinmap-row"><span>Healthy / Fault LED</span><span>Green / Red (+)</span><span>GPIO 12 / 13</span></div>
+              </div>
+            </div>
+
+            <div class="note-card glass-surface">
+              <span class="scada-eyebrow">FLASHING &amp; CALIBRATION NOTES</span>
+              <ul class="arch-list">
+                <li><strong>ADC1 Only for Wi-Fi Safety:</strong> All 6 analog sensors use ADC1 channels (<code>GPIO 32–39</code>) because ADC2 conflicts with Wi-Fi radio operation on ESP32.</li>
+                <li><strong>RMS Sampling Window:</strong> Samples 10 full 50 Hz cycles (200 ms) per scan to compute true RMS voltage and current without DC offset drift.</li>
+                <li><strong>Active-LOW Relay Logic:</strong> Standard 4-channel opto-isolated relay modules close on <code>LOW</code> or trip to <code>HIGH</code> (configurable macro), wired via <code>COM</code> &amp; <code>NC</code> for fail-safe tripping.</li>
+                <li><strong>Distance Estimation:</strong> Uses line impedance constant <code>Z_PER_KM = 1.1 Ω/km</code> matching our <code>2.2 Ω</code> wire-wound resistors per 2 km tower span: <code>d = (V_nom - V_fault) / (I_fault * Z_PER_KM)</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="code-viewer-column glass-surface">
+            <div class="code-toolbar">
+              <div class="code-file-badge">
+                <span class="code-dot"></span>
+                <span>smart_feeder_scada.ino</span>
+              </div>
+              <button id="btnCopyFirmware" class="copy-code-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copyBtnText">Copy Firmware Code</span>
+              </button>
+            </div>
+            <pre class="code-pre"><code id="esp32CodeBlock"></code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- WINDOWS-STYLE PC DESKTOP TOAST NOTIFICATION -->
+    <div id="pcToastContainer" class="pc-toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- SECTION 3: LIVE SCADA WAVEFORM & SUBSTATION FAULT EVENT LOG -->
+  <section id="scada-analytics" class="scada-analytics-section">
+    <div class="analytics-container">
+      <div class="analytics-header">
+        <div>
+          <span class="scada-eyebrow">SUBSTATION DIAGNOSTICS &amp; OSCILLOSCOPE</span>
+          <h2 class="analytics-title">REAL-TIME WAVEFORM &amp; SUBSTATION FAULT LOG</h2>
+        </div>
+        <div class="analytics-header-actions">
+          <span id="scopeLivePill" class="scope-status-pill live">● LIVE 50.00 Hz</span>
+          <button id="btnBackToWorkbench" class="action-pill-btn" type="button">
+            <span>↑ Back to 3D Workbench</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <!-- LEFT CARD: LIVE 3-PHASE 50 Hz SINUSOIDAL OSCILLOSCOPE -->
+        <div class="analytics-card scope-card glass-surface">
+          <div class="analytics-card-top">
+            <div>
+              <h3 class="card-heading">3-Phase 50 Hz Oscilloscope</h3>
+              <p id="scopeConditionSub" class="card-sub">Synchronized with workbench telemetry • 12.00 V RMS / 0.85 A RMS</p>
+            </div>
+            <div class="scope-controls">
+              <div class="segmented-control" role="group" aria-label="Waveform Channel Mode">
+                <button id="btnScopeVolt" class="seg-btn active" type="button" data-scope="voltage">Voltage Waveforms (V)</button>
+                <button id="btnScopeCurr" class="seg-btn" type="button" data-scope="current">Current Waveforms (A)</button>
+              </div>
+              <button id="btnScopePause" class="action-pill-btn" type="button">
+                <span id="scopePauseText">Pause Scope</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="scope-canvas-wrap">
+            <canvas id="oscilloscopeCanvas"></canvas>
+          </div>
+
+          <div class="scope-legend-bar">
+            <div class="scope-phase-tags">
+              <span class="phase-tag"><span class="swatch-dot r"></span>Phase R (0°)</span>
+              <span class="phase-tag"><span class="swatch-dot y"></span>Phase Y (−120°)</span>
+              <span class="phase-tag"><span class="swatch-dot b"></span>Phase B (+120°)</span>
+            </div>
+            <span id="scopeScaleHint" class="scope-scale-hint">Scale: ±20 V peak • 20 ms/div (50 Hz)</span>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD: TIMESTAMPED SUBSTATION FAULT EVENT LOG & CSV EXPORT -->
+        <div class="analytics-card log-card glass-surface">
+          <div class="analytics-card-top">
+            <div>
+              <h3 class="card-heading">Substation Fault Event Log</h3>
+              <p class="card-sub">Automatic relay trip, isolator &amp; breaker audit trail</p>
+            </div>
+            <div class="log-actions">
+              <button id="btnExportCsv" class="action-pill-btn export-btn" type="button">
+                <span>Export Log (.csv)</span>
+              </button>
+              <button id="btnClearLog" class="action-pill-btn" type="button">
+                <span>Clear Log</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fault-log-table-wrap">
+            <table class="fault-log-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event / Fault Class</th>
+                  <th>Location</th>
+                  <th>R / Y / B Readings</th>
+                  <th>Protection Action</th>
+                </tr>
+              </thead>
+              <tbody id="faultLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIFIED BOTTOM FOOTER -->
+  <footer class="bottom-footer glass-surface">
+    <div class="footer-line-1">
+      Group No. 9: Omkar Mahadeo Pajai (009) • Parth Gajendra Raut (026) • Kartik Devendra Ishwarkar (028) • Suraj Sangitrao Metkar (038) • Rohit Manikrao Adhav (046)
+    </div>
+  </footer>
+
+  <!-- Local Vendor Three.js (works offline, file://, and GitHub Pages with relative paths) -->
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./vendor/OrbitControls.js"></script>
+  <script defer src="./js/wiringData.js"></script>
+  <script defer src="./js/hardwareModels.js"></script>
+  <script defer src="./js/wireManager.js"></script>
+  <script defer src="./js/simulator.js"></script>
+  <script defer src="./js/scadaAnalytics.js"></script>
+  <script defer src="./js/esp32CodeView.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
